@@ -1,0 +1,24 @@
+name: Log daily temps
+
+on:
+  schedule:
+    - cron: "30 8 * * *"    # 08:30 UTC = 1:30 AM MST / 2:30 AM MDT
+    - cron: "30 14 * * *"   # backup run; does nothing if already logged
+  workflow_dispatch:         # adds a manual "Run workflow" button
+
+permissions:
+  contents: write
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python log_temps.py
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add daily_temps.csv
+          git diff --cached --quiet || git commit -m "Log daily temps"
+          git push
